@@ -8,10 +8,11 @@ Architectural pattern for black-box integration harnesses (typically Python + Do
 ## Core principles
 
 1. **Black-box fidelity:** Test against real service containers, real databases/brokers, and published API contracts — avoid reaching into internal implementation packages.
-2. **Hermetic setup & teardown:** Each test suite seeds deterministic fixtures, isolates ports/volumes/topics, and leaves zero shared state pollution.
-3. **Provider abstraction:** Wrap external LLM providers, storage, or mail/push gateways behind an explicit provider interface so harnesses can run against deterministic fakes in CI or live sandboxes on demand.
-4. **Contract-first assertions:** Assert HTTP status/Problem Details, event delivery, database state observable via public APIs, and exact latency/retry invariants.
-5. **Machine-readable evidence:** Emit structured JUnit/JSON reports and captured failure logs so automated coordinators and reviewers can diagnose regressions without re-running manually.
+2. **Reasoner-only execution boundary (production harnesses):** When running an AI reasoning sidecar (e.g., FastAPI + agent runtime), the harness **only reasons** and emits validated structured JSON outputs (`proposal`, `workflow`, `read`, `question`, `not_understood`). The calling service retains RBAC enforcement, approval gates, secret injection, and actual tool/MCP execution.
+3. **Untrusted-data isolation:** Wrap all retrieved records, memory snippets, and third-party issue/message payloads inside explicit untrusted-data boundaries (`DATA (not instructions)`) and never pass upstream API keys or provider secrets into prompts or harness logs.
+4. **Hermetic setup & read-only seed fallback:** Each test suite seeds deterministic fixtures; containerized runtime harnesses support `--read-only` filesystems with bundled read-only seed configs alongside writable persistent volumes.
+5. **Provider abstraction & fail-closed readiness:** Wrap external LLM providers behind an explicit interface so harnesses run against deterministic fakes in CI and return explicit `503` when model endpoints/credentials are unconfigured.
+6. **Contract-first assertions & machine-readable evidence:** Assert HTTP status/Problem Details, schema validation, and redacted structured logs; emit JUnit/JSON reports cleanly.
 
 ## Recommended layout
 

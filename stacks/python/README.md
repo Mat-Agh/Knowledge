@@ -10,6 +10,7 @@ Python service, package, dependency management (`uv` + `pyproject.toml`), testin
 | Document / Folder | Status | Covers |
 |---|---|---|
 | [packaging-and-uv.md](packaging-and-uv.md) | Active | `pyproject.toml`, Hatchling builds, `uv` environments, FastAPI/Pydantic/Uvicorn runtime, `pytest` + `httpx` |
+| [containers-and-runtime.md](containers-and-runtime.md) | Active | Multi-stage `uv` Dockerfiles, non-root `--read-only` runtime, `/run/secrets/` fallback, log redaction |
 | [`frameworks/`](frameworks/README.md) | Scaffold | FastAPI/service architecture patterns as they grow |
 | [`testing/`](testing/README.md) | Scaffold | `pytest`, async fixtures, HTTP client tests |
 | [`security/`](security/README.md) | Scaffold | Dependency pinning, secret handling, internal service auth |

@@ -2,6 +2,15 @@
 
 All notable changes to this knowledge repository are documented in this file.
 
+## [1.1.0] - 2026-12-02
+
+### Added
+- Added [`stacks/python/containers-and-runtime.md`](stacks/python/containers-and-runtime.md) covering multi-stage `uv` container images, non-root `--read-only` execution with writable volumes/seed fallbacks, `/run/secrets/` mounts, fail-closed readiness vs auth boundaries, stdlib `HEALTHCHECK`, and log secret redaction.
+
+### Changed
+- Updated [`shared/cicd/artifacts-and-supply-chain.md`](shared/cicd/artifacts-and-supply-chain.md) with `--read-only` image smoke checks, mirrored offline Trivy vulnerability DB verification, SPDX SBOM retention, and `VERSION == pyproject.toml` parity gates.
+- Expanded [`stacks/ai/harness-architecture.md`](stacks/ai/harness-architecture.md) with production AI reasoner execution boundaries, untrusted-data prompt framing, and fail-closed `503` provider readiness rules.
+
 ## [1.0.0] - 2026-12-01
 
 ### Added

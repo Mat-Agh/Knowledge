@@ -11,8 +11,17 @@
 - Sign with Cosign directly against the registry reference (`cosign sign`,
   `cosign verify`), and verify again on the deploy host before running.
 - Production images are digest-pinned (`repo@sha256:…`), non-root, minimal
-  (distroless for native binaries), and labelled with build type and flavor.
-- Scan every image (for example Trivy) and fail on the agreed severity.
+  (distroless for native binaries), compatible with `--read-only` rootfs, and
+  labelled with build type and flavor.
+- Smoke-test built service images with `--read-only` (verifying unauthenticated
+  `/health` AND fail-closed `401` on protected endpoints) before publishing or
+  signing.
+- Scan every image (for example Trivy) and fail on the agreed severity. In
+  airgapped or proxied runners, warm and verify the vulnerability DB cache from a
+  mirror archive (`gzip -t` / `tar -tzf`) before running `--skip-db-update`, and
+  retain SPDX SBOM + JSON scan reports as CI artifacts.
+- Enforce version parity between package manifests (e.g., `VERSION` and
+  `pyproject.toml`) before publishing release tarballs or tags.
 
 ## Other artifacts
 

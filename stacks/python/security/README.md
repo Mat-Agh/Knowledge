@@ -3,7 +3,7 @@
 **Status:** Scaffold
 **Last updated:** 2026-12-01
 
-Placeholder for Python supply-chain pinning (`uv.lock`), input validation, and internal service auth guides.
+See [../containers-and-runtime.md](../containers-and-runtime.md) for `/run/secrets/` secret-mount fallback, fail-closed auth/readiness separation, non-root `--read-only` containers, and `SecretRedactionFilter` log scrubbing. Future topic files cover `uv.lock` auditing and framework request hardening.
 
 ## Navigation
 
