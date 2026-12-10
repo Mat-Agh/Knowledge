@@ -5,7 +5,7 @@ All notable changes to this knowledge repository are documented in this file.
 ## [Unreleased]
 
 ### Added
-- Added [`stacks/ai/hermes-agent-reasoner.md`](stacks/ai/hermes-agent-reasoner.md) covering Nous Research Hermes Agent as a headless reasoning runtime: pinned image digests, API-server-only deployment, custom OpenAI-compatible models, zero-toolset and multi-tenant memory lockdown verified via `/v1/toolsets`, `SOUL.md`/skills/`instructions` layering, runs API with `session_id` and `Idempotency-Key`, sync/async follow-up, caller-side JSON Schema validation, digest upgrades gated by evaluation suites, and the parity-case migration method.
+- Added [`stacks/ai/hermes-agent-reasoner.md`](stacks/ai/hermes-agent-reasoner.md) covering Nous Research Hermes Agent (v1.0.0) as a headless reasoning runtime: pinned image digests, API-server-only deployment (`--no-supervise --external-supervisor`), custom OpenAI-compatible models with deterministic `extra_body` and `reasoning_effort: none`, zero-toolset (`platform_toolsets.api_server: []`) and multi-tenant memory lockdown verified via `/v1/toolsets`, injecting provider guides in `instructions` because `skills.auto_load` is skipped when skill tools are disabled, runs API lifecycle (`202`, `409`, `429`, `replayed=true`), open-session retention behavior, caller-side JSON Schema validation, and two-tier verification separating fixture-backed pipeline checks from live-model evaluation.
 - Added [`stacks/ai/templates/TEMPLATE-hermes-config-lockdown.md`](stacks/ai/templates/TEMPLATE-hermes-config-lockdown.md) and [`stacks/ai/templates/TEMPLATE-hermes-soul.md`](stacks/ai/templates/TEMPLATE-hermes-soul.md).
 
 ### Changed
