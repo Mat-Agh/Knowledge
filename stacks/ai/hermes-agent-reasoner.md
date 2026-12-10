@@ -143,7 +143,7 @@ model:
   provider: custom
   # Wrong: appends /chat/completions, hardcodes a secret in Git, leaves tools and memory active
   base_url: "https://<model-host>/v1/chat/completions"
-  api_key: "sk-live-secret-in-git"
+  api_key: "<API_KEY>"
 memory:
   memory_enabled: true
 ```
