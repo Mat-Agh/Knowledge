@@ -1,9 +1,9 @@
 # AI agentic engineering
 
 **Status:** Active
-**Last updated:** 2026-12-01
+**Last updated:** 2026-12-10
 
-Stack engineering knowledge for AI-assisted software delivery, autonomous worker lanes, agent instruction layering, repository memory, safety boundaries, skills/MCP tooling, and Python/polyglot test harnesses.
+Stack engineering knowledge for AI-assisted software delivery, autonomous worker lanes, agent instruction layering, repository memory, safety boundaries, skills/MCP tooling, harness standards, and headless agent runtimes.
 
 ## Shared foundations
 
@@ -23,8 +23,9 @@ Stack engineering knowledge for AI-assisted software delivery, autonomous worker
 | Multi-repo workspaces | [multi-repo-workspaces.md](multi-repo-workspaces.md) | Super-repos, submodules, worktrees, cross-repo integration contracts |
 | Safety and trust | [safety-and-trust.md](safety-and-trust.md) | Least privilege, secret isolation, prompt injection defense, deterministic verification |
 | Skills & MCP | [skills-and-mcp.md](skills-and-mcp.md) | Designing agent skills, MCP servers/clients, deterministic tool schemas |
-| Harness architecture | [harness-architecture.md](harness-architecture.md) | End-to-end scenario runners, isolated environments, black-box assertions |
-| Templates | [templates/README.md](templates/README.md) | Templates for agent roles, workspace rules, and harness contracts |
+| Harness architecture | [harness-architecture.md](harness-architecture.md) | Harness standards, black-box verification suites, and runtime-neutral reasoner-only boundaries |
+| Hermes Agent reasoner | [hermes-agent-reasoner.md](hermes-agent-reasoner.md) | Running Nous Research Hermes Agent headless as a locked-down reasoning runtime behind a platform |
+| Templates | [templates/README.md](templates/README.md) | Templates for agent roles, workspace rules, harness contracts, and Hermes Agent lockdown configs |
 
 ## Navigation
 

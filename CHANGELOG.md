@@ -2,6 +2,16 @@
 
 All notable changes to this knowledge repository are documented in this file.
 
+## [Unreleased]
+
+### Added
+- Added [`stacks/ai/hermes-agent-reasoner.md`](stacks/ai/hermes-agent-reasoner.md) covering Nous Research Hermes Agent as a headless reasoning runtime: pinned image digests, API-server-only deployment, custom OpenAI-compatible models, zero-toolset and multi-tenant memory lockdown verified via `/v1/toolsets`, `SOUL.md`/skills/`instructions` layering, runs API with `session_id` and `Idempotency-Key`, sync/async follow-up, caller-side JSON Schema validation, digest upgrades gated by evaluation suites, and the parity-case migration method.
+- Added [`stacks/ai/templates/TEMPLATE-hermes-config-lockdown.md`](stacks/ai/templates/TEMPLATE-hermes-config-lockdown.md) and [`stacks/ai/templates/TEMPLATE-hermes-soul.md`](stacks/ai/templates/TEMPLATE-hermes-soul.md).
+
+### Changed
+- Clarified harness (agent-working standard and black-box verification suites) versus agent runtime terminology in [`stacks/ai/harness-architecture.md`](stacks/ai/harness-architecture.md) and [`stacks/ai/README.md`](stacks/ai/README.md), made the reasoner-only principle runtime-neutral, and linked to [`stacks/ai/hermes-agent-reasoner.md`](stacks/ai/hermes-agent-reasoner.md).
+- Updated [`MAP.md`](MAP.md) and [`stacks/ai/templates/README.md`](stacks/ai/templates/README.md) indexes.
+
 ## [1.1.0] - 2026-12-02
 
 ### Added

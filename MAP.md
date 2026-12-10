@@ -1,7 +1,7 @@
 # Knowledge map
 
 **Status:** Active
-**Last updated:** 2026-12-01
+**Last updated:** 2026-12-10
 
 Find the exact folder or document without scanning the entire repository.
 
@@ -26,7 +26,8 @@ Find the exact folder or document without scanning the entire repository.
 | Build JavaScript / TypeScript / React / Next.js / pnpm web apps | [stacks/javascript/README.md](stacks/javascript/README.md) |
 | Build Python packages (`uv`, Hatchling, FastAPI, `pytest`) | [stacks/python/README.md](stacks/python/README.md) |
 | Build Rust CLIs and kept developer tools | [stacks/rust/README.md](stacks/rust/README.md) |
-| Design AI agentic workflows, instructions, memory, safety, MCP, or harnesses | [stacks/ai/README.md](stacks/ai/README.md) |
+| Design AI agentic workflows, instructions, memory, safety, MCP, or harness standards | [stacks/ai/README.md](stacks/ai/README.md) |
+| Run Hermes Agent as a locked-down headless reasoning runtime behind a platform | [stacks/ai/hermes-agent-reasoner.md](stacks/ai/hermes-agent-reasoner.md) |
 
 ## Product Factory stack mapping
 
