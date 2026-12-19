@@ -28,6 +28,7 @@ Find the exact folder or document without scanning the entire repository.
 | Build Rust CLIs and kept developer tools | [stacks/rust/README.md](stacks/rust/README.md) |
 | Design AI agentic workflows, instructions, memory, safety, MCP, or harness standards | [stacks/ai/README.md](stacks/ai/README.md) |
 | Run Hermes Agent as a locked-down headless reasoning runtime behind a platform | [stacks/ai/hermes-agent-reasoner.md](stacks/ai/hermes-agent-reasoner.md) |
+| Plan AI coding work around Claude peak hours and other providers' busy times | [stacks/ai/usage-rush-hours.md](stacks/ai/usage-rush-hours.md) |
 
 ## Product Factory stack mapping
 

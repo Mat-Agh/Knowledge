@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI rush hours</title>
+<meta name="claude:search" content="A 24-hour colour-coded timetable of peak and quiet hours for Claude, Gemini in Antigravity, Grok Build (formerly Cursor) and ChatGPT/Codex. Switch between weekday and weekend, and between UTC or your own clock, to see at a glance when usage limits drain fastest. Looks like a Swiss railway timetable with a green-to-red heat strip per service.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#666,#9a9a9a);--rule:light-dark(#111,#f2f2f2);--line:light-dark(#e3e3e3,#262626);--red:#e4002b;
+--l0:light-dark(#1f9d55,#2fbf6b);--l1:light-dark(#f2c230,#e0b12a);--l2:light-dark(#f28a1e,#f0861a);--l3:#e4002b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{border-top:10px solid var(--red)}
+h1{font-stretch:112%;font-weight:800;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 10px}
+.lede{max-width:68ch;margin:0;color:var(--mute)}
+.lede b{color:var(--ink)}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 24px;margin:24px 0 8px;align-items:center}
+.seg{display:inline-flex;border:2px solid var(--rule)}
+.seg button{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 16px;background:transparent;color:var(--ink);border:0;cursor:pointer}
+.seg button+button{border-left:2px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.now{font-weight:600}
+.now span{color:var(--red)}
+.board{margin-top:20px;border-top:4px solid var(--rule)}
+.row{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.name{font-weight:800;font-stretch:110%;font-size:18px;line-height:1.15}
+.name small{display:block;font-weight:400;font-stretch:100%;font-size:13px;color:var(--mute);margin-top:3px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 6px;margin-top:5px;border:1.5px solid currentColor}
+.tag.off{color:var(--red)}
+.tag.est{color:var(--mute)}
+.strip{position:relative;display:grid;grid-template-columns:repeat(48,minmax(0,1fr));gap:1px;height:46px}
+.strip i{display:block}
+.strip i.l0{background:var(--l0)}.strip i.l1{background:var(--l1)}.strip i.l2{background:var(--l2)}.strip i.l3{background:var(--l3);background-image:repeating-linear-gradient(135deg,transparent 0 5px,rgba(0,0,0,.18) 5px 7px)}
+.mark{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--ink);pointer-events:none}
+.axis{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);gap:16px;padding-top:8px}
+.ticks{position:relative;height:20px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.ticks span:first-child{transform:none}
+.best .strip{height:30px}
+.best .name{color:var(--red)}
+.key{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:22px;font-size:15px}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.key i{width:22px;height:16px;display:inline-block}
+.windows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0;border-top:4px solid var(--rule);margin-top:8px}
+.windows div{padding:18px 18px 18px 0;border-bottom:1px solid var(--line)}
+.windows h3{margin:0 0 4px;font-size:15px;color:var(--mute);font-weight:600}
+.windows p{margin:0;font-size:clamp(22px,3vw,30px);font-weight:800;font-stretch:112%;line-height:1.15;font-variant-numeric:tabular-nums}
+.windows p.r{color:var(--red)}
+h2{font-stretch:112%;font-weight:800;font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px 40px;margin-top:20px}
+.notes h3{margin:0 0 6px;font-size:17px;font-stretch:110%}
+.notes p{margin:0 0 8px;color:var(--mute);font-size:15px;max-width:62ch}
+.notes a{color:var(--ink)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+@media(max-width:640px){.row,.axis{grid-template-columns:minmax(0,1fr);gap:8px}.axis>div:first-child{display:none}.strip{height:38px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="wrap">
+<h1>When AI coding limits drain fastest</h1>
+<p class="lede">Red is the only <b>official</b> rush hour: Claude's weekday peak, when each session costs more of your 5-hour limit. Orange is an <b>estimate</b> of when the other services are most crowded. Google, xAI and OpenAI publish no time-of-day pricing.</p>
+<div class="ctl">
+<div class="seg" id="day" role="group" aria-label="Day type">
+<button id="d-wk" aria-pressed="true">Weekday</button><button id="d-we" aria-pressed="false">Weekend</button>
+</div>
+<div class="seg" id="tz" role="group" aria-label="Time zone">
+<button id="z-utc" aria-pressed="true">UTC</button><button id="z-loc" aria-pressed="false">My clock</button>
+</div>
+<div class="now" id="now"></div>
+</div>
+<div class="board" id="board"></div>
+<div class="axis"><div></div><div class="ticks" id="ticks"></div></div>
+<div class="key">
+<span><i style="background:var(--l0)"></i>Light: best time to work</span>
+<span><i style="background:var(--l1)"></i>Moderate</span>
+<span><i style="background:var(--l2)"></i>Busy (estimated)</span>
+<span><i style="background:var(--l3);background-image:repeating-linear-gradient(135deg,transparent 0 5px,rgba(0,0,0,.18) 5px 7px)"></i>Official peak: limits drain faster</span>
+</div>
+</div>
+</header>
+
+<section class="band">
+<div class="wrap">
+<h2 id="wtitle">Your windows</h2>
+<div class="windows" id="windows"></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>What each provider actually says</h2>
+<div class="notes">
+<div><h3>Claude: official weekday peak</h3>
+<p>Since 26 March 2026, Anthropic burns 5-hour session limits faster on weekdays from 05:00 to 11:00 Pacific. Weekly limits are unchanged, and weekends are entirely off-peak. The window moves one hour in UTC when US daylight saving changes; the page follows today's date.</p>
+<p>No reversal has been confirmed by Anthropic. One unverified report claims peak throttling was removed for Pro and Max in May 2026, so check your usage meter.</p></div>
+<div><h3>Gemini in Antigravity: no published peak</h3>
+<p>Pro and Ultra quotas refresh every 5 hours under a weekly cap. Google says limits depend on available capacity, so "rate limit exceeded" shows up more during busy hours. The orange band is the usual US and Europe working-hours load.</p></div>
+<div><h3>Grok Build (formerly Cursor): priority at peak</h3>
+<p>Since the 30 November 2026 rename, first-party models draw from a weekly pool. Super and Ultra get priority access at peak times, which means Free, Plus and Premium may queue or slow then. xAI does not define the hours. Claude, GPT and Gemini inside Grok Build bill at API price from credit at any hour.</p></div>
+<div><h3>ChatGPT and Codex: no time-of-day rule</h3>
+<p>Usage is a rolling 5-hour window plus a weekly cap, now shared between ChatGPT and Codex. Cost per message does not change by hour; speed and errors do under load. The orange band is an estimate, not a policy.</p></div>
+</div>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<p>Sources: <a href="https://www.theregister.com/2026/03/26/anthropic_tweaks_usage_limits">The Register on Claude peak limits</a>, <a href="https://pforret.github.io/PeakClaude/about">PeakClaude tracker</a>, <a href="https://blog.google/feed/new-antigravity-rate-limits-pro-ultra-subsribers/">Google on Antigravity limits</a>, <a href="https://www.clearly.sh/blog/cursor-usage-limits-grok-build-plans-explained-2026">Grok Build plans</a>, <a href="https://www.betterclaw.io/blog/chatgpt-codex-shared-usage-limit">Codex shared limits</a>. Checked 19 December 2026. Estimated bands assume the usual US and Europe working-day load.</p>
+</div>
+</footer>
+
+<script>
+{
+const S={day:'wk',tz:'utc'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('aiRush')||'{}'))}catch(e){}
+
+const laOffset=()=>{ // minutes, e.g. -480 PST, -420 PDT
+  try{
+    const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',timeZoneName:'shortOffset'}).formatToParts(new Date()).find(x=>x.type==='timeZoneName').value;
+    const m=p.match(/GMT([+-])(\d+)(?::(\d+))?/);return m?(m[1]==='-'?-1:1)*(+m[2]*60+(+m[3]||0)):-480;
+  }catch(e){return -480}
+};
+const LA=laOffset();
+const claudeStart=(5*60-LA)%1440; // 05:00 PT in UTC minutes
+
+const est=(u,wk)=>{const h=u/60;let l=(h>=2&&h<7)?0:(h>=13&&h<22)?2:1;if(!wk)l=l===2?1:0;return l};
+const rows=[
+ {n:'Claude',s:'Claude Code, claude.ai',t:'off',tl:'Official',f:(u,wk)=>wk&&((u-claudeStart+1440)%1440)<360?3:0},
+ {n:'Gemini',s:'Antigravity',t:'est',tl:'Estimate',f:est},
+ {n:'Grok Build',s:'formerly Cursor',t:'est',tl:'Estimate',f:est},
+ {n:'ChatGPT',s:'ChatGPT and Codex',t:'est',tl:'Estimate',f:est}
+];
+
+const zoneOff=()=>S.tz==='utc'?0:-new Date().getTimezoneOffset();
+const zoneName=()=>S.tz==='utc'?'UTC':'your clock';
+const fmt=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const levels=f=>{const off=zoneOff(),wk=S.day==='wk';return Array.from({length:48},(_,i)=>f(((i*30-off)%1440+1440)%1440,wk))};
+const nowPos=()=>{const d=new Date(),u=d.getUTCHours()*60+d.getUTCMinutes();return ((u+zoneOff())%1440+1440)%1440};
+
+const strip=(ls,mark)=>`<div class="strip">${ls.map((l,i)=>`<i class="l${l}" title="${fmt(i*30)}–${fmt(i*30+30)}"></i>`).join('')}${mark}</div>`;
+const runs=(ok)=>{ // contiguous true runs, wrapping midnight
+  const out=[];if(ok.every(Boolean))return[[0,48]];
+  let s=ok.findIndex(x=>!x);for(let k=1;k<=48;k++){const i=(s+k)%48;if(ok[i]&&!ok[(i+47)%48])out.push([i,0]);if(ok[i]&&out.length)out[out.length-1][1]++}
+  return out.sort((a,b)=>b[1]-a[1]);
+};
+const say=r=>r.length?r.slice(0,2).map(([a,n])=>n===48?'All day':`${fmt(a*30)}–${fmt((a+n)*30)}`).join(', '):'None';
+
+const draw=()=>{
+  for(const[k,v]of[['d-wk','wk'],['d-we','we']])document.getElementById(k).setAttribute('aria-pressed',S.day===v);
+  for(const[k,v]of[['z-utc','utc'],['z-loc','loc']])document.getElementById(k).setAttribute('aria-pressed',S.tz===v);
+  const np=nowPos(),mark=`<b class="mark" style="left:calc(${np/1440*100}% - 1px)" aria-hidden="true"></b>`;
+  const all=rows.map(r=>levels(r.f));
+  const worst=all[0].map((_,i)=>Math.max(...all.map(a=>a[i])));
+  document.getElementById('board').innerHTML=rows.map((r,j)=>`<div class="row"><div class="name">${r.n}<small>${r.s}</small><span class="tag ${r.t}">${r.tl}</span></div>${strip(all[j],mark)}</div>`).join('')+
+   `<div class="row best"><div class="name">All four<small>worst of the four</small></div>${strip(worst,mark)}</div>`;
+  document.getElementById('ticks').innerHTML=[0,3,6,9,12,15,18,21].map(h=>`<span style="left:${h/24*100}%">${String(h).padStart(2,'0')}</span>`).join('');
+  document.getElementById('now').innerHTML=`Now ${fmt(np)} <span>${zoneName()}</span>`;
+  const cl=all[0];
+  const red=runs(cl.map(l=>l===3));
+  document.getElementById('wtitle').textContent=`Your ${S.day==='wk'?'weekday':'weekend'} windows, ${zoneName()}`;
+  document.getElementById('windows').innerHTML=[
+    ['Best for everything',say(runs(worst.map(l=>l===0)))],
+    ['Fine for everything',say(runs(worst.map(l=>l<=1)))],
+    ['Avoid Claude',red.length?say(red):'No peak today','r'],
+    ['Others most crowded',say(runs(all[1].map(l=>l===2)))||'None']
+  ].map(([h,p,c])=>`<div><h3>${h}</h3><p class="${c||''}">${p}</p></div>`).join('');
+  try{localStorage.setItem('aiRush',JSON.stringify(S))}catch(e){}
+};
+
+document.getElementById('day').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.day=b.id==='d-we'?'we':'wk';draw()});
+document.getElementById('tz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tz={'z-utc':'utc','z-loc':'loc'}[b.id];draw()});
+const tick=setInterval(draw,60000);
+let saved=false;try{saved=!!localStorage.getItem('aiRush')}catch(e){}
+const wd=new Date().getUTCDay();if(!saved)S.day=(wd===0||wd===6)?'we':'wk';
+draw();
+}
+</script>
+</body>
+</html>

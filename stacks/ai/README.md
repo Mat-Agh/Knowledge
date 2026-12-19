@@ -1,7 +1,7 @@
 # AI agentic engineering
 
 **Status:** Active
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-19
 
 Stack engineering knowledge for AI-assisted software delivery, autonomous worker lanes, agent instruction layering, repository memory, safety boundaries, skills/MCP tooling, harness standards, and headless agent runtimes.
 
@@ -25,6 +25,7 @@ Stack engineering knowledge for AI-assisted software delivery, autonomous worker
 | Skills & MCP | [skills-and-mcp.md](skills-and-mcp.md) | Designing agent skills, MCP servers/clients, deterministic tool schemas |
 | Harness architecture | [harness-architecture.md](harness-architecture.md) | Harness standards, black-box verification suites, and runtime-neutral reasoner-only boundaries |
 | Hermes Agent reasoner | [hermes-agent-reasoner.md](hermes-agent-reasoner.md) | Running Nous Research Hermes Agent headless as a locked-down reasoning runtime behind a platform |
+| AI usage rush hours | [usage-rush-hours.md](usage-rush-hours.md) | When Claude, Gemini (Antigravity), Grok Build and ChatGPT/Codex limits drain fastest; interactive timetable in [usage-rush-hours.html](usage-rush-hours.html) |
 | Templates | [templates/README.md](templates/README.md) | Templates for agent roles, workspace rules, harness contracts, and Hermes Agent lockdown configs |
 
 ## Navigation
