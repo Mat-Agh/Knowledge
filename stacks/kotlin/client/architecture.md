@@ -1,7 +1,7 @@
 # Client app architecture
 
 **Status:** Active
-**Last updated:** 2026-10-20
+**Last updated:** 2026-12-26
 
 A Kotlin Multiplatform Compose application: thin platform shells, one shared app
 shell, core infrastructure modules, and feature modules that own their MVI state,
@@ -44,14 +44,15 @@ Inside a feature, each screen follows MVI ([presentation](presentation-mvi.md)):
 
 ```mermaid
 flowchart LR
-  Screen["Composable screen"] -- "user intent" --> Action["ScreenAction"]
+  Screen["Composable screen"] -- "onScreenAction" --> Action["ScreenActionHandler"]
   Action --> VM["ViewModel"]
   VM -- "calls" --> UseCase["Use case"]
   UseCase --> Repo["Repository"]
   VM -- "reduces" --> State["ScreenState"]
   VM -- "one-off" --> Event["ScreenEvent"]
   State --> Screen
-  Event --> Screen
+  Event --> Handler["ScreenEventHandler"]
+  Handler --> Screen
 ```
 
 ## Data policy: online-first
