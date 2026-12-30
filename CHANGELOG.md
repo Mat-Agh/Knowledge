@@ -11,6 +11,8 @@ All notable changes to this knowledge repository are documented in this file.
 
 ### Changed
 - Clarified harness (agent-working standard and black-box verification suites) versus agent runtime terminology in [`stacks/ai/harness-architecture.md`](stacks/ai/harness-architecture.md) and [`stacks/ai/README.md`](stacks/ai/README.md), made the reasoner-only principle runtime-neutral, and linked to [`stacks/ai/hermes-agent-reasoner.md`](stacks/ai/hermes-agent-reasoner.md).
+- Expanded [`shared/api/http-conventions.md`](shared/api/http-conventions.md) with path naming rules (no service names, plural kebab-case nouns, nesting limit, categories as filters), a ban on secrets in URLs, and the deliberate differences from public API guidelines.
+- Expanded [`stacks/kotlin/backend/spring/service-architecture.md`](stacks/kotlin/backend/spring/service-architecture.md) with guidance on one durable service versus many, gateways without a database, and conventional feature module names.
 - Updated [`MAP.md`](MAP.md) and [`stacks/ai/templates/README.md`](stacks/ai/templates/README.md) indexes.
 
 ## [1.1.0] - 2026-12-02

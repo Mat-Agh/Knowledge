@@ -1,7 +1,7 @@
 # Spring Boot Kotlin microservices
 
 **Status:** Active
-**Last updated:** 2026-12-01
+**Last updated:** 2026-12-30
 
 Production conventions for Kotlin + Spring Boot microservices (`spring-kotlin-service`). Applies [../../language.md](../../language.md), [../../gradle.md](../../gradle.md), and the cross-cutting [shared foundations](../../../../shared/README.md).
 
@@ -10,7 +10,7 @@ Production conventions for Kotlin + Spring Boot microservices (`spring-kotlin-se
 | Area | Document | Focus |
 |---|---|---|
 | Principles | [principles.md](principles.md) | Clean code, KISS/DRY/SOLID/YAGNI, review-blocking invariants |
-| Service architecture | [service-architecture.md](service-architecture.md) | Hexagonal/clean boundaries, bounded contexts, REST & WebSocket gateways |
+| Service architecture | [service-architecture.md](service-architecture.md) | Service ownership, one durable service vs. many, gateways without a database, feature module names |
 | Package layers | [layers.md](layers.md) | Controller, Application Service, Domain, Repository, Messaging adapters |
 | Persistence | [persistence.md](persistence.md) | PostgreSQL, Flyway migrations, JPA/QueryDSL, transactions, pagination |
 | Coroutines & async | [coroutines-and-async.md](coroutines-and-async.md) | `coroutineScope`, `withTimeout`, `@Transactional` boundaries, dispatchers |

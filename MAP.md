@@ -1,7 +1,7 @@
 # Knowledge map
 
 **Status:** Active
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-30
 
 Find the exact folder or document without scanning the entire repository.
 
@@ -15,6 +15,8 @@ Find the exact folder or document without scanning the entire repository.
 | Author or use a reusable AI agent skill | [skills/README.md](skills/README.md) · [skills/HOW_TO_WRITE_SKILLS.md](skills/HOW_TO_WRITE_SKILLS.md) |
 | Check general engineering invariants, KISS/DRY/SOLID/YAGNI, or "done" criteria | [shared/principles/README.md](shared/principles/README.md) |
 | Design HTTP APIs, Problem Details errors, or domain events | [shared/api/README.md](shared/api/README.md) |
+| Name URL paths and choose audience prefixes | [shared/api/http-conventions.md](shared/api/http-conventions.md) |
+| Decide how many backend services to run, or name feature modules | [stacks/kotlin/backend/spring/service-architecture.md](stacks/kotlin/backend/spring/service-architecture.md) |
 | Check data classification, cryptography, TLS/mTLS, or threat modeling | [shared/security/README.md](shared/security/README.md) |
 | Design GitFlow, CI/CD pipelines, supply chain, or deployment rules | [shared/cicd/README.md](shared/cicd/README.md) |
 | Write PRDs, feature specs, scenarios, ADRs, or run product repos | [stacks/product/README.md](stacks/product/README.md) |
