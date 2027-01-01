@@ -15,7 +15,7 @@ Stack-specific engineering, craft, and process knowledge. Every stack keeps its 
 | **PHP** | [`php/`](php/README.md) | Scaffold | Directory structure and starter templates for PHP services and packages |
 | **JavaScript** | [`javascript/`](javascript/README.md) | Active | JS/TS language conventions, static web apps (React/Next.js/pnpm), Node scaffold |
 | **Python** | [`python/`](python/README.md) | Active (growing) | `uv`/Hatchling packaging, FastAPI services, `pytest`, tooling templates |
-| **Rust** | [`rust/`](rust/README.md) | Active | Rust CLI tooling, crate structure, safety and testing conventions |
+| **Rust** | [`rust/`](rust/README.md) | Active | Rust development philosophy: clean architecture, services, CLI tooling, testing and quality |
 | **AI** | [`ai/`](ai/README.md) | Active | AI agentic engineering, factory workflow, instructions, memory, safety, skills/MCP, harnesses |
 
 See [`MAP.md`](../MAP.md#product-factory-stack-mapping) for how Product Factory maps project stack identifiers to these folders.
