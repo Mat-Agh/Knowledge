@@ -1,7 +1,7 @@
 # Knowledge map
 
 **Status:** Active
-**Last updated:** 2026-12-30
+**Last updated:** 2027-01-01
 
 Find the exact folder or document without scanning the entire repository.
 
@@ -27,7 +27,9 @@ Find the exact folder or document without scanning the entire repository.
 | Work on PHP applications or packages (scaffold) | [stacks/php/README.md](stacks/php/README.md) |
 | Build JavaScript / TypeScript / React / Next.js / pnpm web apps | [stacks/javascript/README.md](stacks/javascript/README.md) |
 | Build Python packages (`uv`, Hatchling, FastAPI, `pytest`) | [stacks/python/README.md](stacks/python/README.md) |
-| Build Rust CLIs and kept developer tools | [stacks/rust/README.md](stacks/rust/README.md) |
+| Apply the Rust development philosophy (services, layers, errors, async, lints) | [stacks/rust/principles.md](stacks/rust/principles.md) |
+| Lay out a Rust workspace with clean architecture layers | [stacks/rust/architecture.md](stacks/rust/architecture.md) |
+| Build Rust CLIs and kept developer tools | [stacks/rust/cli-tooling.md](stacks/rust/cli-tooling.md) |
 | Design AI agentic workflows, instructions, memory, safety, MCP, or harness standards | [stacks/ai/README.md](stacks/ai/README.md) |
 | Run Hermes Agent as a locked-down headless reasoning runtime behind a platform | [stacks/ai/hermes-agent-reasoner.md](stacks/ai/hermes-agent-reasoner.md) |
 | Plan AI coding work around Claude peak hours and other providers' busy times | [stacks/ai/usage-rush-hours.md](stacks/ai/usage-rush-hours.md) |

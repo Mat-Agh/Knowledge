@@ -1,17 +1,25 @@
 # Rust
 
 **Status:** Active
-**Last updated:** 2026-12-01
+**Last updated:** 2027-01-01
 
-Rust CLI tooling, crate structure, safety, testing, and distribution conventions.
+The development philosophy for Rust services and tools: the same clean
+architecture as the Kotlin stacks, written as idiomatic Rust. Start with the
+principles.
 
 ## Contents
 
 | Document / Folder | Status | Covers |
 |---|---|---|
-| [cli-tooling.md](cli-tooling.md) | Active | Rust CLI architecture (`clap`), edition 2024, `SIGPIPE`, fail-closed hooks, tests, `cargo install` |
-| [`crates/`](crates/README.md) | Scaffold | Placeholder for multi-crate library/workspace conventions |
-| [`testing/`](testing/README.md) | Scaffold | Placeholder for property, differential, and integration test patterns |
+| [principles.md](principles.md) | Active | Philosophy, invariants, naming, readability, how Rust differs |
+| [architecture.md](architecture.md) | Active | Workspace and crate layout, layers, dependency direction, wiring |
+| [types-and-errors.md](types-and-errors.md) | Active | Newtypes, enums, layer types, conversions, errors |
+| [traits-and-async.md](traits-and-async.md) | Active | Traits, injection, Tokio rules, transactions |
+| [services.md](services.md) | Active | Configuration, secrets, HTTP, serialisation, logging, security |
+| [ai-backed-services.md](ai-backed-services.md) | Active | Services that wrap a model: rules in code, model interprets |
+| [testing-and-quality.md](testing-and-quality.md) | Active | Testing policy, lints, unsafe, dependencies, CI gates |
+| [code-samples.md](code-samples.md) | Active | One feature through all layers, plus the architecture guard |
+| [cli-tooling.md](cli-tooling.md) | Active | Rust CLI architecture (`clap`), `SIGPIPE`, fail-closed hooks, `cargo install` |
 | [`templates/`](templates/README.md) | Active | Templates for Rust CLI and crate guides |
 
 ## Related shared foundations

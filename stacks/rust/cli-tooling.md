@@ -1,11 +1,12 @@
 # Rust CLI tooling
 
 **Status:** Active
-**Last updated:** 2026-10-20
+**Last updated:** 2027-01-01
 
 Any script, CLI, hook, generator or helper an agent writes and keeps is written in
 Rust (a cargo crate, or a subcommand of an existing Rust CLI) unless the operator
-says otherwise. Product code follows the product's own stack. Short throwaway
+says otherwise. Product code follows the product's own stack; Rust product code
+follows the [Rust principles](principles.md). Short throwaway
 shell one-liners used only to inspect something may stay in shell.
 
 ## Shape
@@ -30,6 +31,9 @@ shell one-liners used only to inspect something may stay in shell.
 - Idempotent: a second run changes nothing.
 
 ## Tests
+
+Whether a repository keeps tests is its
+[testing policy](testing-and-quality.md#testing-policy). Where it does:
 
 - Unit tests next to the code; table-driven policy cases (allow and block lists)
   for guards.

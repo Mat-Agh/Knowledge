@@ -34,7 +34,7 @@ Every stack lives under `stacks/<stack>/` with its own `README.md` index and `te
 | **PHP** | [`stacks/php/`](stacks/php/README.md) | Scaffold | Structure and templates for PHP applications and packages |
 | **JavaScript** | [`stacks/javascript/`](stacks/javascript/README.md) | Active | TypeScript/JavaScript conventions, static web apps (React/Next.js/pnpm), Node scaffold |
 | **Python** | [`stacks/python/`](stacks/python/README.md) | Active (growing) | Python `uv`/Hatchling packaging, FastAPI services, `pytest`, tooling templates |
-| **Rust** | [`stacks/rust/`](stacks/rust/README.md) | Active | Rust CLI tooling, crate structure, safety and testing conventions |
+| **Rust** | [`stacks/rust/`](stacks/rust/README.md) | Active | Rust development philosophy: clean architecture, services, CLI tooling, testing and quality |
 | **AI** | [`stacks/ai/`](stacks/ai/README.md) | Active | AI agentic workflows, instructions, memory, safety & trust, skills/MCP, harnesses |
 
 ## Cross-cutting shared foundations
