@@ -1,7 +1,7 @@
 # Kotlin Multiplatform & Compose client
 
 **Status:** Active
-**Last updated:** 2026-12-01
+**Last updated:** 2026-12-26
 
 Engineering handbook for Kotlin Multiplatform (`commonMain`, Android, iOS) mobile applications using Compose Multiplatform, MVI state machines, and thin platform shells.
 
@@ -14,7 +14,7 @@ Engineering handbook for Kotlin Multiplatform (`commonMain`, Android, iOS) mobil
 | Library stack | [library-stack.md](library-stack.md) | Ktor, Koin, SQLDelight, Navigation 3, Kotlinx Serialization/Datetime |
 | KMP source sets | [kmp-source-sets.md](kmp-source-sets.md) | `commonMain` vs `androidMain` vs `iosMain`, `expect`/`actual`, DI wiring |
 | Architecture | [architecture.md](architecture.md) | Clean module boundaries (`commonMain` → `data` → `presentation` → `di` → settings) |
-| Presentation & MVI | [presentation-mvi.md](presentation-mvi.md) | Immutable `State`, `Intent`, single-shot `Effect`, Compose previews |
+| Presentation & MVI | [presentation-mvi.md](presentation-mvi.md) | Immutable `State`, one action path (`onScreenAction`) and one event path (`onScreenEvent`), Compose previews |
 | Data & realtime | [data-and-realtime.md](data-and-realtime.md) | Repository pattern, offline-first cache, WebSocket reconnect/heartbeat |
 | Platform shells | [platform-shells.md](platform-shells.md) | Keeping Android & iOS host wrappers thin (`commonMain` owns business logic) |
 | Android platform | [android.md](android.md) | Lifecycle, WorkManager/push notifications, Keystore, edge-to-edge UI |

@@ -1,7 +1,7 @@
 # Client code samples
 
 **Status:** Active
-**Last updated:** 2026-10-20
+**Last updated:** 2026-12-26
 
 Name one feature as the canonical MVI sample and keep it exemplary. Copy structure
 and naming, not behaviour.
@@ -26,13 +26,15 @@ presentation/component/page/<page>/
 
 ```kotlin
 val screenState by viewModel.screenState.collectAsStateWithLifecycle()
-LoginScreenActionHandler(...) { onAction ->
+LoginScreenActionHandler(
+    onAppEvent = onAppEvent,
+    onScreenAction = viewModel::onScreenAction,
+) { onScreenAction ->
     LoginScreenEventHandler(
         screenEvent = viewModel.screenEvent,
-        onClearEvent = viewModel::onClearEvents,
-    ) {
-        LoginScreenContent(state = screenState, onAction = onAction)
-    }
+        onAppEvent = onAppEvent,
+    )
+    LoginScreen(screenState = screenState, onScreenAction = onScreenAction)
 }
 ```
 

@@ -11,6 +11,7 @@ All notable changes to this knowledge repository are documented in this file.
 - Added [`stacks/ai/templates/TEMPLATE-hermes-config-lockdown.md`](stacks/ai/templates/TEMPLATE-hermes-config-lockdown.md) and [`stacks/ai/templates/TEMPLATE-hermes-soul.md`](stacks/ai/templates/TEMPLATE-hermes-soul.md).
 
 ### Changed
+- Tightened the Kotlin client presentation pattern in [`stacks/kotlin/client/presentation-mvi.md`](stacks/kotlin/client/presentation-mvi.md): one action path through `onScreenAction` and its handler, one event path through `onScreenEvent`, app-level events, lifecycle observers, shared `UiState`, and `<Feature>Navigation` naming; aligned the client index, architecture diagram and code sample.
 - Clarified harness (agent-working standard and black-box verification suites) versus agent runtime terminology in [`stacks/ai/harness-architecture.md`](stacks/ai/harness-architecture.md) and [`stacks/ai/README.md`](stacks/ai/README.md), made the reasoner-only principle runtime-neutral, and linked to [`stacks/ai/hermes-agent-reasoner.md`](stacks/ai/hermes-agent-reasoner.md).
 - Expanded [`shared/api/http-conventions.md`](shared/api/http-conventions.md) with path naming rules (no service names, plural kebab-case nouns, nesting limit, categories as filters), a ban on secrets in URLs, and the deliberate differences from public API guidelines.
 - Expanded [`stacks/kotlin/backend/spring/service-architecture.md`](stacks/kotlin/backend/spring/service-architecture.md) with guidance on one durable service versus many, gateways without a database, and conventional feature module names.
@@ -22,6 +23,7 @@ All notable changes to this knowledge repository are documented in this file.
 - Added [`stacks/python/containers-and-runtime.md`](stacks/python/containers-and-runtime.md) covering multi-stage `uv` container images, non-root `--read-only` execution with writable volumes/seed fallbacks, `/run/secrets/` mounts, fail-closed readiness vs auth boundaries, stdlib `HEALTHCHECK`, and log secret redaction.
 
 ### Changed
+- Tightened the Kotlin client presentation pattern in [`stacks/kotlin/client/presentation-mvi.md`](stacks/kotlin/client/presentation-mvi.md): one action path through `onScreenAction` and its handler, one event path through `onScreenEvent`, app-level events, lifecycle observers, shared `UiState`, and `<Feature>Navigation` naming; aligned the client index, architecture diagram and code sample.
 - Updated [`shared/cicd/artifacts-and-supply-chain.md`](shared/cicd/artifacts-and-supply-chain.md) with `--read-only` image smoke checks, mirrored offline Trivy vulnerability DB verification, SPDX SBOM retention, and `VERSION == pyproject.toml` parity gates.
 - Expanded [`stacks/ai/harness-architecture.md`](stacks/ai/harness-architecture.md) with production AI reasoner execution boundaries, untrusted-data prompt framing, and fail-closed `503` provider readiness rules.
 
