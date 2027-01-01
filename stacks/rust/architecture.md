@@ -32,6 +32,10 @@ tool. A [small CLI](cli-tooling.md) may be one crate with the same layers as mod
 Create a layer crate when it has something to hold. A feature with no storage has
 no `data` crate.
 
+Every program is a workspace member. A loose `.rs` file built with `rustc`, or
+reached from another crate through a `[[bin]]` path, escapes the lints, the tests
+and the dependency rules.
+
 ## Inside each layer
 
 ```text

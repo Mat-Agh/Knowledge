@@ -44,6 +44,13 @@ flowchart LR
 - The outcome is an enum (`Proposal`, `Question`, `NotUnderstood`, ...), so the
   caller cannot act on free text.
 - Prompts and guides are versioned files, not string literals scattered in code.
+- Check the reply against a declared schema (the DTO with unknown fields
+  rejected, or JSON Schema) before any field is read.
+- Language rules (patterns, keyword lists, weights) are small named `policy/`
+  modules, or data files validated at startup. Do not grow one file of long
+  regular expressions.
+- Evaluation sets are versioned apart from the rules and prompts they score, and
+  are never read by production code. Do not tune a rule to one case's wording.
 - An in-memory `ModelPort` makes rules verifiable without a model. Report results
   against a live model separately.
 

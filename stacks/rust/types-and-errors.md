@@ -29,6 +29,13 @@ Conversions are `From` or `TryFrom` implementations in the adapter's `mapper/`
 folder. Domain crates never know the other two. A conversion that needs extra
 context is a plain function there, not a mapper object.
 
+## User-facing text
+
+Domain code returns outcomes and stable codes, not sentences. Reply texts live in
+one catalogue per language (resource files, or a `text/` module) in the edge crate
+that renders them, keyed by the outcome so a missing translation fails the build
+or a check.
+
 ## Errors
 
 - One error enum per use case or boundary, declared with
@@ -41,6 +48,8 @@ context is a plain function there, not a mapper object.
   a stable `snake_case` code ([Problem Details](../../shared/api/errors.md)).
 - Keep the cause as `#[source]` for logs. Never put causes, queries or paths in a
   response.
+- A handler returns `Result` with an error type, never a ready-made JSON body as
+  the error.
 - Use `?` to propagate. Handle an error once: return it or log it, not both.
 - `unwrap`, `expect`, `panic!` and slicing by untrusted index are not error
   handling. A startup invariant that truly cannot fail may use `expect` with an

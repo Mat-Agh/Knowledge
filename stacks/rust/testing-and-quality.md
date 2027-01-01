@@ -57,11 +57,14 @@ missing_errors_doc = "allow"
 `restriction` lints are picked one by one, never enabled as a group
 ([Clippy usage](https://doc.rust-lang.org/clippy/usage.html)). Silence a lint at
 the smallest scope with `#[expect(..., reason = "...")]`. CLI output crates allow
-the print lints for their output module.
+the print lints for their output module. No crate-wide allow list: it hides the
+next violation too.
 
 ## Unsafe code
 
-`unsafe` is forbidden. If a foreign interface needs it, isolate it in one small
+`unsafe` is forbidden. Use a safe wrapper crate for system calls (for example
+[`rustix`](https://docs.rs/rustix) for process and user ids) before writing a
+foreign declaration. If a foreign interface needs it, isolate it in one small
 crate with a safe API, opt that crate out explicitly, and give every block a
 `// SAFETY:` comment stating why it is sound. Edition 2024 requires `unsafe`
 blocks inside `unsafe fn` to be marked.
