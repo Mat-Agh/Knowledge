@@ -15,7 +15,7 @@ Edges of a long-running program. API shapes follow the
 - Only the app reads environment variables and files. Enforce it:
 
 ```toml
-# clippy.toml
+# clippy.toml, with the test settings from testing-and-quality.md
 disallowed-methods = [
   { path = "std::env::var", reason = "configuration is loaded by the app" },
   { path = "std::env::var_os", reason = "configuration is loaded by the app" },
@@ -31,6 +31,10 @@ disallowed-methods = [
 - [`axum`](https://docs.rs/axum) with `tower` middleware is the default.
 - A handler extracts, builds a command, calls one use case and maps the outcome.
   No rules and no queries.
+- One `core/web` crate owns the error body of the
+  [shared contract](../../shared/api/errors.md). Handlers return
+  `Result<_, ProblemError>`; body and identity extractor rejections, unknown paths
+  and wrong methods use the same shape.
 - Identity comes from an authentication layer as a typed principal, never from a
   body.
 - Set body size, timeout and concurrency limits. Provide separate liveness and

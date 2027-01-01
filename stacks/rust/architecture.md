@@ -70,7 +70,7 @@ flowchart TB
 
 | Crate | May depend on | Never |
 |---|---|---|
-| `*-domain` | `core/contracts`, a short allowlist of small crates | HTTP, SQL, async runtime, wire serialisation, logging setup |
+| `*-domain` | `core/contracts`, a short allowlist of small crates, directly or through any workspace crate | HTTP, SQL, async runtime, wire serialisation, logging setup |
 | `*-data` | its own `domain`, `core/*`, drivers and clients | `presentation`, another feature |
 | `*-presentation` | its own `domain`, `core/*`, web or CLI crates | `data`, another feature |
 | `core/*` | `core/*` without cycles | any feature |
@@ -90,7 +90,7 @@ returns trait objects; the app calls them in order.
 ```rust
 let note_repository = note_data::di::note_repository();
 let create_note = note_domain::di::create_note_use_case(note_repository);
-let router = note_presentation::note_routes(create_note);
+let router = web::with_problem_details(note_presentation::note_routes(create_note));
 ```
 
 The app holds `main`, configuration loading, one wiring file per feature, startup
@@ -145,8 +145,10 @@ errors and panics, and treat public dependencies as part of the API.
 ## Architecture guard
 
 Crate boundaries stop accidental imports; a manifest edit can still add a wrong
-dependency. A workspace tool reads `cargo metadata` and fails the pipeline
-([sample](code-samples.md#architecture-guard)).
+dependency. A workspace tool reads `cargo metadata` and fails the pipeline. It
+checks each direct edge against the table above, and follows every workspace crate
+a `domain` crate reaches, so a web or storage crate cannot arrive indirectly
+through `core` ([sample](code-samples.md#architecture-guard)).
 
 ## Sources
 

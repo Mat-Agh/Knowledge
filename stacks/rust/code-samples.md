@@ -14,6 +14,7 @@ apps/notes-service/src/
   main.rs
   wiring/note_wiring.rs
 crates/core/contracts/src/coded_error.rs
+crates/core/web/src/{api_json,problem_details,problem_dto,problem_error}.rs
 crates/features/note/
   domain/src/
     model/{member_id,note,note_id,note_title}.rs
@@ -28,7 +29,7 @@ crates/features/note/
     di.rs
   presentation/src/
     controller/note_controller.rs
-    dto/{create_note_request_dto,note_response_dto,problem_dto}.rs
+    dto/{create_note_request_dto,note_response_dto}.rs
     mapper/{note_response_mapper,problem_mapper}.rs
     principal.rs
 tools/src/{main,architecture}.rs
@@ -97,11 +98,11 @@ pub enum NoteTitleError {
 ```rust
 use async_trait::async_trait;
 
-use crate::{MemberId, Note, NoteTitle, RepositoryError};
+use crate::{Note, RepositoryError};
 
 #[async_trait]
 pub trait NoteRepository: Send + Sync {
-    async fn exists(&self, owner_id: MemberId, title: &NoteTitle) -> Result<bool, RepositoryError>;
+    /// Fails with `Conflict` when the owner already has a note with this title.
     async fn save(&self, note: &Note) -> Result<(), RepositoryError>;
 }
 ```
@@ -150,23 +151,26 @@ pub(crate) struct CreateNoteUseCaseImpl {
 #[async_trait]
 impl CreateNoteUseCase for CreateNoteUseCaseImpl {
     async fn execute(&self, command: CreateNoteCommand) -> Result<Note, CreateNoteError> {
-        let title = NoteTitle::try_from(command.title)?;
-        // The store enforces the same rule with a unique constraint, for races.
-        if self
-            .note_repository
-            .exists(command.owner_id, &title)
-            .await?
-        {
-            return Err(CreateNoteError::DuplicateTitle);
-        }
         let note = Note {
             id: NoteId::new(),
             owner_id: command.owner_id,
-            title,
+            title: NoteTitle::try_from(command.title)?,
         };
         self.note_repository.save(&note).await?;
         Ok(note)
     }
+}
+```
+
+`crates/features/note/domain/src/error/repository_error.rs`
+
+```rust
+#[derive(Debug, thiserror::Error)]
+pub enum RepositoryError {
+    #[error("a unique rule was broken")]
+    Conflict,
+    #[error("storage is unavailable")]
+    Unavailable(#[source] Box<dyn std::error::Error + Send + Sync>),
 }
 ```
 
@@ -185,7 +189,16 @@ pub enum CreateNoteError {
     #[error("the owner already has a note with this title")]
     DuplicateTitle,
     #[error(transparent)]
-    Repository(#[from] RepositoryError),
+    Repository(RepositoryError),
+}
+
+impl From<RepositoryError> for CreateNoteError {
+    fn from(error: RepositoryError) -> Self {
+        match error {
+            RepositoryError::Conflict => Self::DuplicateTitle,
+            other @ RepositoryError::Unavailable(_) => Self::Repository(other),
+        }
+    }
 }
 
 impl CodedError for CreateNoteError {
@@ -194,7 +207,7 @@ impl CodedError for CreateNoteError {
             Self::InvalidTitle(NoteTitleError::Empty) => "note_title_empty",
             Self::InvalidTitle(NoteTitleError::TooLong) => "note_title_too_long",
             Self::DuplicateTitle => "note_title_taken",
-            Self::Repository(_) => "service_unavailable",
+            Self::Repository(_) => "dependency_unavailable",
         }
     }
 }
@@ -257,7 +270,7 @@ impl From<&Note> for NoteEntity {
 use std::collections::HashMap;
 
 use async_trait::async_trait;
-use note_domain::{MemberId, Note, NoteRepository, NoteTitle, RepositoryError};
+use note_domain::{Note, NoteRepository, RepositoryError};
 use tokio::sync::Mutex;
 use uuid::Uuid;
 
@@ -272,16 +285,17 @@ pub(crate) struct NoteRepositoryImpl {
 
 #[async_trait]
 impl NoteRepository for NoteRepositoryImpl {
-    async fn exists(&self, owner_id: MemberId, title: &NoteTitle) -> Result<bool, RepositoryError> {
-        let rows = self.rows.lock().await;
-        Ok(rows
-            .values()
-            .any(|row| row.owner_id == owner_id.0 && row.title == title.as_str()))
-    }
-
     async fn save(&self, note: &Note) -> Result<(), RepositoryError> {
         let entity = NoteEntity::from(note);
-        self.rows.lock().await.insert(entity.id, entity);
+        // One lock for check and insert. A database uses a unique constraint.
+        let mut rows = self.rows.lock().await;
+        if rows
+            .values()
+            .any(|row| row.owner_id == entity.owner_id && row.title == entity.title)
+        {
+            return Err(RepositoryError::Conflict);
+        }
+        rows.insert(entity.id, entity);
         Ok(())
     }
 }
@@ -316,29 +330,63 @@ pub(crate) struct CreateNoteRequestDto {
 }
 ```
 
+`crates/features/note/presentation/src/principal.rs`
+
+```rust
+use std::future::ready;
+
+use axum::extract::FromRequestParts;
+use axum::http::StatusCode;
+use axum::http::request::Parts;
+use note_domain::MemberId;
+use web::ProblemError;
+
+/// Inserted by the authentication layer after it has verified the caller.
+#[derive(Debug, Clone, Copy)]
+pub struct Principal {
+    pub member_id: MemberId,
+}
+
+impl<S: Send + Sync> FromRequestParts<S> for Principal {
+    type Rejection = ProblemError;
+
+    fn from_request_parts(
+        parts: &mut Parts,
+        _state: &S,
+    ) -> impl Future<Output = Result<Self, Self::Rejection>> + Send {
+        ready(parts.extensions.get().copied().ok_or(ProblemError {
+            status: StatusCode::UNAUTHORIZED,
+            code: "unauthenticated",
+            detail: "Sign in first",
+        }))
+    }
+}
+```
+
 `crates/features/note/presentation/src/mapper/problem_mapper.rs`
 
 ```rust
-use axum::Json;
-use axum::http::{StatusCode, header};
-use axum::response::{IntoResponse, Response};
+use axum::http::StatusCode;
 use contracts::CodedError;
 use note_domain::CreateNoteError;
+use web::ProblemError;
 
-use crate::dto::ProblemDto;
-
-pub(crate) fn to_problem_response(error: &CreateNoteError) -> Response {
-    let status = match error {
-        CreateNoteError::InvalidTitle(_) => StatusCode::UNPROCESSABLE_ENTITY,
-        CreateNoteError::DuplicateTitle => StatusCode::CONFLICT,
-        CreateNoteError::Repository(_) => StatusCode::SERVICE_UNAVAILABLE,
+pub(crate) fn to_problem(error: &CreateNoteError) -> ProblemError {
+    let (status, detail) = match error {
+        CreateNoteError::InvalidTitle(_) => {
+            (StatusCode::UNPROCESSABLE_ENTITY, "The title is not allowed")
+        }
+        CreateNoteError::DuplicateTitle => (StatusCode::CONFLICT, "The title is already used"),
+        CreateNoteError::Repository(cause) => {
+            tracing::error!(?cause, "the note store failed");
+            (StatusCode::SERVICE_UNAVAILABLE, "Try again later")
+        }
     };
-    let problem = ProblemDto {
-        status: status.as_u16(),
+    ProblemError {
+        status,
         code: error.code(),
-    };
-    let content_type = [(header::CONTENT_TYPE, "application/problem+json")];
-    (status, content_type, Json(problem)).into_response()
+        detail,
+    }
 }
 ```
 
@@ -349,14 +397,14 @@ use std::sync::Arc;
 
 use axum::extract::State;
 use axum::http::StatusCode;
-use axum::response::{IntoResponse, Response};
 use axum::routing::post;
-use axum::{Extension, Json, Router};
+use axum::{Json, Router};
 use note_domain::{CreateNoteCommand, CreateNoteUseCase};
+use web::{ApiJson, ProblemError};
 
 use crate::Principal;
 use crate::dto::{CreateNoteRequestDto, NoteResponseDto};
-use crate::mapper::to_problem_response;
+use crate::mapper::to_problem;
 
 pub fn note_routes(create_note_use_case: Arc<dyn CreateNoteUseCase>) -> Router {
     Router::new()
@@ -366,16 +414,147 @@ pub fn note_routes(create_note_use_case: Arc<dyn CreateNoteUseCase>) -> Router {
 
 async fn create_note(
     State(create_note_use_case): State<Arc<dyn CreateNoteUseCase>>,
-    Extension(principal): Extension<Principal>,
-    Json(request): Json<CreateNoteRequestDto>,
-) -> Response {
+    principal: Principal,
+    ApiJson(request): ApiJson<CreateNoteRequestDto>,
+) -> Result<(StatusCode, Json<NoteResponseDto>), ProblemError> {
     let command = CreateNoteCommand {
         owner_id: principal.member_id,
         title: request.title,
     };
-    match create_note_use_case.execute(command).await {
-        Ok(note) => (StatusCode::CREATED, Json(NoteResponseDto::from(note))).into_response(),
-        Err(error) => to_problem_response(&error),
+    let note = create_note_use_case
+        .execute(command)
+        .await
+        .map_err(|error| to_problem(&error))?;
+    Ok((StatusCode::CREATED, Json(NoteResponseDto::from(note))))
+}
+```
+
+## Shared web errors
+
+`crates/core/web/src/problem_error.rs`
+
+```rust
+use axum::http::StatusCode;
+use axum::response::{IntoResponse, Response};
+
+/// A failure a handler returns. `with_problem_details` writes its body.
+#[derive(Debug, Clone, Copy)]
+pub struct ProblemError {
+    pub status: StatusCode,
+    pub code: &'static str,
+    /// Safe to show: never a cause, a query or a path.
+    pub detail: &'static str,
+}
+
+impl IntoResponse for ProblemError {
+    fn into_response(self) -> Response {
+        let mut response = self.status.into_response();
+        response.extensions_mut().insert(self);
+        response
+    }
+}
+```
+
+`crates/core/web/src/problem_dto.rs`
+
+```rust
+use serde::Serialize;
+
+/// RFC 9457 Problem Details.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct ProblemDto {
+    pub(crate) r#type: String,
+    pub(crate) title: &'static str,
+    pub(crate) status: u16,
+    pub(crate) detail: &'static str,
+    pub(crate) instance: String,
+    pub(crate) code: &'static str,
+    pub(crate) correlation_id: String,
+}
+```
+
+`crates/core/web/src/problem_details.rs`
+
+```rust
+use axum::extract::Request;
+use axum::http::{StatusCode, header};
+use axum::middleware::{Next, from_fn};
+use axum::response::{IntoResponse, Response};
+use axum::{Json, Router};
+use uuid::Uuid;
+
+use crate::ProblemError;
+use crate::problem_dto::ProblemDto;
+
+/// Apply once, to the assembled router.
+pub fn with_problem_details(router: Router) -> Router {
+    router
+        .fallback(async || ProblemError {
+            status: StatusCode::NOT_FOUND,
+            code: "not_found",
+            detail: "No such resource",
+        })
+        .method_not_allowed_fallback(async || ProblemError {
+            status: StatusCode::METHOD_NOT_ALLOWED,
+            code: "method_not_allowed",
+            detail: "The resource does not accept this method",
+        })
+        .layer(from_fn(render))
+}
+
+async fn render(request: Request, next: Next) -> Response {
+    let instance = request.uri().path().to_owned();
+    // A real service takes the id from its tracing context.
+    let correlation_id = Uuid::now_v7().to_string();
+    let response = next.run(request).await;
+    let Some(problem) = response.extensions().get::<ProblemError>().copied() else {
+        return response;
+    };
+    let body = ProblemDto {
+        r#type: format!("https://example.invalid/problems/{}", problem.code),
+        title: problem.status.canonical_reason().unwrap_or("Error"),
+        status: problem.status.as_u16(),
+        detail: problem.detail,
+        instance,
+        code: problem.code,
+        correlation_id,
+    };
+    let content_type = [(header::CONTENT_TYPE, "application/problem+json")];
+    (problem.status, content_type, Json(body)).into_response()
+}
+```
+
+`crates/core/web/src/api_json.rs`
+
+```rust
+use axum::Json;
+use axum::extract::{FromRequest, Request};
+use axum::http::StatusCode;
+use serde::de::DeserializeOwned;
+
+use crate::ProblemError;
+
+/// `Json` whose rejection is a Problem Details error.
+#[derive(Debug)]
+pub struct ApiJson<T>(pub T);
+
+impl<S, T> FromRequest<S> for ApiJson<T>
+where
+    S: Send + Sync,
+    T: DeserializeOwned,
+{
+    type Rejection = ProblemError;
+
+    async fn from_request(request: Request, state: &S) -> Result<Self, Self::Rejection> {
+        match Json::<T>::from_request(request, state).await {
+            Ok(Json(value)) => Ok(Self(value)),
+            Err(_) => Err(ProblemError {
+                status: StatusCode::BAD_REQUEST,
+                code: "validation_failed",
+                detail: "The request body is not valid",
+            }),
+        }
     }
 }
 ```
@@ -405,7 +584,7 @@ use anyhow::Context;
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     // A real service adds the authentication layer that inserts `Principal`.
-    let router = wiring::note_router();
+    let router = web::with_problem_details(wiring::note_router());
     let listener = tokio::net::TcpListener::bind("127.0.0.1:8080")
         .await
         .context("cannot bind the listener")?;
@@ -418,11 +597,28 @@ async fn main() -> anyhow::Result<()> {
 }
 ```
 
+## Lint settings
+
+`clippy.toml`
+
+```toml
+# Tests may unwrap and panic; production code may not.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+
+disallowed-methods = [
+  { path = "std::env::var", reason = "configuration is loaded by the app" },
+  { path = "std::env::var_os", reason = "configuration is loaded by the app" },
+]
+```
+
 ## Architecture guard
 
 `tools/src/architecture.rs`
 
 ```rust
+use std::collections::HashSet;
 use std::path::Path;
 use std::process::Command;
 
@@ -436,6 +632,13 @@ const DOMAIN_ALLOWED: &[&str] = &["async-trait", "thiserror", "uuid"];
 struct Metadata {
     packages: Vec<Package>,
     workspace_root: String,
+}
+
+impl Metadata {
+    /// The workspace package of that name, if the dependency is one of ours.
+    fn find(&self, name: &str) -> Option<&Package> {
+        self.packages.iter().find(|package| package.name == name)
+    }
 }
 
 #[derive(Deserialize)]
@@ -488,6 +691,30 @@ fn allowed(from: Place<'_>, to: Place<'_>) -> bool {
     }
 }
 
+fn normal_dependencies(package: &Package) -> impl Iterator<Item = &Dependency> {
+    package
+        .dependencies
+        .iter()
+        .filter(|dependency| dependency.kind.as_deref() != Some("dev"))
+}
+
+/// A domain crate answers for everything it reaches through workspace crates.
+fn check_domain(metadata: &Metadata, domain: &Package, violations: &mut Vec<String>) {
+    let mut pending = vec![(domain, domain.name.clone())];
+    let mut seen = HashSet::new();
+    while let Some((package, path)) = pending.pop() {
+        for dependency in normal_dependencies(package) {
+            let path = format!("{path} -> {}", dependency.name);
+            match metadata.find(&dependency.name) {
+                Some(next) if seen.insert(&next.name) => pending.push((next, path)),
+                Some(_) => {}
+                None if DOMAIN_ALLOWED.contains(&dependency.name.as_str()) => {}
+                None => violations.push(path),
+            }
+        }
+    }
+}
+
 pub(crate) fn verify() -> anyhow::Result<()> {
     let output = Command::new("cargo")
         .args(["metadata", "--no-deps", "--format-version", "1"])
@@ -498,27 +725,25 @@ pub(crate) fn verify() -> anyhow::Result<()> {
     }
     let metadata: Metadata = serde_json::from_slice(&output.stdout)?;
 
+    let root = &metadata.workspace_root;
     let mut violations = Vec::new();
     for package in &metadata.packages {
-        let from = place(&metadata.workspace_root, &package.manifest_path);
-        let domain = matches!(
+        let from = place(root, &package.manifest_path);
+        for dependency in normal_dependencies(package) {
+            if let Some(target) = metadata.find(&dependency.name)
+                && !allowed(from, place(root, &target.manifest_path))
+            {
+                violations.push(format!("{} -> {}", package.name, target.name));
+            }
+        }
+        if matches!(
             from,
             Place::Feature {
                 layer: "domain",
                 ..
             }
-        );
-        for dependency in package.dependencies.iter().filter(|d| d.kind.is_none()) {
-            let target = metadata.packages.iter().find(|p| p.name == dependency.name);
-            let ok = match target {
-                Some(target) => {
-                    allowed(from, place(&metadata.workspace_root, &target.manifest_path))
-                }
-                None => !domain || DOMAIN_ALLOWED.contains(&dependency.name.as_str()),
-            };
-            if !ok {
-                violations.push(format!("{} -> {}", package.name, dependency.name));
-            }
+        ) {
+            check_domain(&metadata, package, &mut violations);
         }
     }
     if !violations.is_empty() {

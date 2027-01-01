@@ -54,6 +54,18 @@ module_name_repetitions = "allow"   # suffixes are deliberate
 missing_errors_doc = "allow"
 ```
 
+`--all-targets` lints test code too, so let tests unwrap and panic:
+
+```toml
+# clippy.toml
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+```
+
+These cover test functions and `#[cfg(test)]` code. A file in `tests/` that has
+helper functions starts with `#![cfg(test)]` so the helpers are covered.
+
 `restriction` lints are picked one by one, never enabled as a group
 ([Clippy usage](https://doc.rust-lang.org/clippy/usage.html)). Silence a lint at
 the smallest scope with `#[expect(..., reason = "...")]`. CLI output crates allow

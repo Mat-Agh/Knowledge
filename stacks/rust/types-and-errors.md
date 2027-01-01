@@ -46,6 +46,9 @@ or a check.
 - Each layer translates: a driver error becomes a `RepositoryError` in `data`; the
   use case error wraps it; `presentation` maps the use case error to a status and
   a stable `snake_case` code ([Problem Details](../../shared/api/errors.md)).
+- A broken unique rule is its own repository error (`Conflict`), which the use
+  case turns into the domain outcome (`409`), not into "unavailable". The store
+  checks and writes atomically; a separate "does it exist" read races.
 - Keep the cause as `#[source]` for logs. Never put causes, queries or paths in a
   response.
 - A handler returns `Result` with an error type, never a ready-made JSON body as
